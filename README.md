@@ -1,82 +1,72 @@
 # AccuKnox Assignment 1
 
-Python scripts covering REST API ingestion, local data visualization, and CSV-to-SQLite ETL with deduplication.
+Three small Python scripts for fetching API data, plotting local JSON data, and importing a CSV into SQLite.
 
 ## Setup
-
-Install dependencies from `requirements.txt`:
 
 ```sh
 pip install -r requirements.txt
 ```
 
----
+## 1. Open Library Books (`books.py`)
 
-## Task 1: Open Library Books (`books.py`)
+Fetches 10 books for `"python programming"` from `https://openlibrary.org/search.json`, saves them to `books.db`, and prints them sorted by `year`.
 
-Fetches book records from `https://openlibrary.org/search.json` (`q="python programming"`, `limit=10`), handles request errors, stores them in SQLite (`books.db`), and prints the rows ordered by `year`.
-
-### Run
 ```sh
 python books.py
 ```
 
-### Assumptions
-- Missing `title` defaults to `"Unknown"`.
-- Missing `author_name` defaults to `""` (empty string) instead of `NULL` so SQLite's `UNIQUE (title, author)` constraint prevents duplicate rows even when author data is absent.
-- Missing `first_publish_year` is stored as `None` (`NULL` in SQLite) so numeric sorting and filtering on `year` remain accurate.
-- Duplicate `(title, author)` pairs are ignored via `INSERT OR IGNORE`.
+Notes:
+- Missing authors default to `""` (not `NULL`) so `UNIQUE (title, author)` catches duplicates.
+- Missing `first_publish_year` is stored as `NULL` so numeric sorting on `year` still works.
+- Re-running the script ignores duplicate `(title, author)` rows via `INSERT OR IGNORE`.
 
-### Example Output
-Prints 10 `(title, author, year)` tuples ordered by publication year, e.g.:
+Output:
 ```text
-('Core Python Programming', 'Wesley J. Chun', 2016)
-...
+('Learning Python', 'Mark Lutz, David Ascher', 1999)
+('Python programming', 'John M. Zelle', 2003)
+('Core Python programming', 'Wesley Chun', 2006)
+('Black Hat Python', 'Justin Seitz, Tim Arnold', 2014)
+('Core Python Programming', 'R. Nageswara Rao', 2016)
+('Python Programming', 'Adam Stewart', 2016)
+('Python', 'Joshua Welsh', 2017)
+('Python Programming', 'Reema Thareja', 2019)
+('Python Programming', 'Sarah Stewart', 2019)
+('Python Programming Crash Course', 'Alex Jaxson', 2022)
 ```
 
----
+## 2. Student Scores (`scores.py`)
 
-## Task 2: Student Scores (`scores.py`)
+Fetches `scores.json` from a local HTTP server, calculates the average score, and saves a bar chart to `scores.png`.
 
-Fetches student score records from a local HTTP server serving `scores.json`, calculates the average score, and saves a bar chart (`scores.png`) with a dashed horizontal average line.
+Notes:
+- `scores.json` uses 8 mock student entries served locally instead of an external API.
 
-### Run
-1. In **Terminal 1**, start a local HTTP server in the project folder:
-   ```sh
-   python -m http.server 8000
-   ```
-2. In **Terminal 2**, run the script:
-   ```sh
-   python scores.py
-   ```
+Terminal 1:
+```sh
+python -m http.server 8000
+```
 
-### Assumptions
-- **Mock data:** `scores.json` contains 8 invented student records (`name` and `score`) served locally over `http://localhost:8000/scores.json` rather than an external live API.
-- Uses the non-interactive Matplotlib `Agg` backend so `scores.png` is generated cleanly without requiring a GUI window.
+Terminal 2:
+```sh
+python scores.py
+```
 
-### Expected Output
+Output:
 ```text
 Average score: 83.00
 Saved chart to scores.png
 ```
 
----
+## 3. CSV to SQLite (`import_users.py`)
 
-## Task 3: CSV to SQLite Import (`import_users.py`)
+Reads `users.csv` with `csv.DictReader`, skips rows with a blank name or invalid email, and inserts unique emails into `users.db`.
 
-Reads `users.csv` using `csv.DictReader`, skips rows with blank names or invalid email addresses, and inserts valid unique users into `users.db` using `UNIQUE` on `email` and `INSERT OR IGNORE`.
-
-### Run
 ```sh
 python import_users.py
 ```
 
-### Assumptions
-- Email validation checks a basic `local@domain.tld` pattern (`^[^@\s]+@[^@\s]+\.[^@\s]+$`), trims whitespace, and lowercases emails for consistent deduplication.
-- Rows with a blank `name` or invalid `email` are logged and skipped before database insertion.
-- Re-running the script with the same CSV keeps the user count unchanged because duplicate emails are ignored.
-
-### Sample Output
+Output (run twice):
 ```text
 Skipping invalid row: name='Charlie Brown', email='charlie-invalid-email'
 Skipping invalid row: name='', email='missingname@example.com'
