@@ -1,0 +1,9 @@
+name,email
+Alice Johnson,alice@example.com
+Bob Smith,bob@example.com
+Charlie Brown,charlie-invalid-email
+,missingname@example.com
+Alice Duplicate,alice@example.com
+Dana Lee,dana@example.org
+Eve Adams,eve@invalid
+
